@@ -1,24 +1,30 @@
-# Automated Deployment of Flask Applications
+# 🚀 Automated Deployment of Flask Applications
 
-Geautomatiseerde, reproduceerbare deployment van twee Flask-applicaties vanuit GitHub
-naar een Ubuntu-server in **CML Free**, eerst met een **Python venv** (deel 1) en daarna
-met **Docker-containers** (deel 2).
+> **Geautomatiseerde, reproduceerbare deployment van twee Flask-applicaties vanuit GitHub naar een Ubuntu-server in CML Free** — eerst met een **Python venv** (deel 1) en daarna met **Docker-containers** (deel 2).
 
-| Applicatie | Beschrijving | Poort server | Extern (Static PAT) |
-|---|---|---|---|
-| `flask_app` | Datum, tijd, actueel weer (Open-Meteo API) en kaart van Brussel | 5050 | `<router-IP>:50505` |
-| `flask_app_login` | Signup, login, dashboard, wachtwoord wijzigen, logout (SQLite) | 5555 | `<router-IP>:55555` |
-
-Beide apps hebben een `/health`-route (JSON met naam, versie en deploymentmodus) die de
-scripts gebruiken om te controleren of een deployment gelukt is. De footer van elke pagina
-toont het **versienummer**, de **deploymentmodus** (`venv` / `docker`) en de **hostnaam**
-(bij Docker de container-ID), zodat een nieuwe versie zichtbaar is.
+![Platform](https://img.shields.io/badge/platform-CML%20Free-blue)
+![OS](https://img.shields.io/badge/OS-Ubuntu-orange)
+![Python](https://img.shields.io/badge/Python-venv-yellow)
+![Docker](https://img.shields.io/badge/Docker-containers-2496ED?logo=docker&logoColor=white)
 
 ---
 
-## Netwerktopologie (CML Free)
+## 📦 Applicaties
 
-```
+| Applicatie | Beschrijving | Poort server | Extern (Static PAT) |
+|:---|:---|:---:|:---:|
+| 🕐 `flask_app` | Datum, tijd, actueel weer (Open-Meteo API) en kaart van Brussel | `5050` | `<router-IP>:50505` |
+| 🔐 `flask_app_login` | Signup, login, dashboard, wachtwoord wijzigen, logout (SQLite) | `5555` | `<router-IP>:55555` |
+
+> 💡 **Health check** — Beide apps hebben een `/health`-route (JSON met naam, versie en deploymentmodus) die de scripts gebruiken om te controleren of een deployment gelukt is.
+>
+> 👁️ **Footer** — De footer van elke pagina toont het **versienummer**, de **deploymentmodus** (`venv` / `docker`) en de **hostnaam** (bij Docker de container-ID), zodat een nieuwe versie zichtbaar is.
+
+---
+
+## 🌐 Netwerktopologie (CML Free)
+
+```text
  Windows-pc (beheerstation, Git Bash)  192.168.45.1 (VMnet8)
         │  VMware NAT-netwerk 192.168.45.0/24  (CML Free VM = 192.168.45.128)
  External Connector (System Bridge)
@@ -32,21 +38,24 @@ toont het **versienummer**, de **deploymentmodus** (`venv` / `docker`) en de **h
    └── ubuntu-te 10.123.0.254  (Flask / Docker server)
 ```
 
-Router-configuratie: [`router/router-1_nat.txt`](router/router-1_nat.txt) ·
-CML-lab (importeerbaar): [`cml/Flask_Deployment_CML_lab.yaml`](cml/Flask_Deployment_CML_lab.yaml)
+📎 **Referenties**
+- Router-configuratie: [`router/router-1_nat.txt`](router/router-1_nat.txt)
+- CML-lab (importeerbaar): [`cml/Flask_Deployment_CML_lab.yaml`](cml/Flask_Deployment_CML_lab.yaml)
+
+### 🔀 NAT-regels
 
 | NAT-regel | Doel |
-|---|---|
-| `ip nat inside source list NAT_INSIDE interface Ethernet0/0 overload` | **Dynamic NAT (PAT)**: interne hosts naar internet (apt, pip, GitHub, Docker Hub, weer-API) |
-| `... static tcp 10.123.0.254 22 interface Ethernet0/0 2222` | SSH naar ubuntu-te voor de automatisering |
-| `... static tcp 10.123.0.254 5050 interface Ethernet0/0 50505` | flask_app (5050 is gereserveerd in CML) |
-| `... static tcp 10.123.0.254 5555 interface Ethernet0/0 55555` | flask_app_login |
+|:---|:---|
+| `ip nat inside source list NAT_INSIDE interface Ethernet0/0 overload` | 🔁 **Dynamic NAT (PAT)**: interne hosts naar internet (apt, pip, GitHub, Docker Hub, weer-API) |
+| `... static tcp 10.123.0.254 22   interface Ethernet0/0 2222`  | 🔑 SSH naar ubuntu-te voor de automatisering |
+| `... static tcp 10.123.0.254 5050 interface Ethernet0/0 50505` | 🕐 flask_app (5050 is gereserveerd in CML) |
+| `... static tcp 10.123.0.254 5555 interface Ethernet0/0 55555` | 🔐 flask_app_login |
 
 ---
 
-## Structuur van de repository
+## 🗂️ Structuur van de repository
 
-```
+```text
 flask-deployment/
 ├── README.md
 ├── requirements.txt            # gecombineerde dependencies voor de gedeelde venv (deel 1)
@@ -79,9 +88,9 @@ flask-deployment/
     └── testresultaten/         # logs die de scripts automatisch aanmaken
 ```
 
-Op de server komt alles in `~/flask_deploy/`:
+### 📁 Structuur op de server (`~/flask_deploy/`)
 
-```
+```text
 ~/flask_deploy/
 ├── repo/        # git clone van deze repository (laatste versie)
 ├── venv/        # Python virtual environment (BUITEN de repository)
@@ -93,61 +102,67 @@ Op de server komt alles in `~/flask_deploy/`:
 
 ---
 
-## 0. Lokaal testen (Windows-pc)
+## 🧪 0. Lokaal testen (Windows-pc)
+
+### 🐍 Optie A — Python venv
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate            # Git Bash: source .venv/Scripts/activate
+.venv\Scripts\activate                # Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt
-cd flask_app && python app.py     # http://127.0.0.1:5050
-cd flask_app_login && python app.py   # http://127.0.0.1:5555 (tweede terminal)
+cd flask_app && python app.py         # ▶ http://127.0.0.1:5050
+cd flask_app_login && python app.py   # ▶ http://127.0.0.1:5555 (tweede terminal)
 ```
 
-Of met Docker (als Docker Desktop geïnstalleerd is):
+### 🐳 Optie B — Docker (Docker Desktop)
 
 ```bash
 docker build -t flask-app flask_app
 docker build -t flask-app-login flask_app_login
-docker run -d --name flask-app -p 5050:5050 flask-app
+docker run -d --name flask-app       -p 5050:5050 flask-app
 docker run -d --name flask-app-login -p 5555:5555 -v flask-login-data:/data flask-app-login
 ```
 
 ---
 
-## 1. Voorbereiding (één keer)
+## ⚙️ 1. Voorbereiding (één keer)
 
-1. **CML Free**: lab importeren (`cml/Flask_Deployment_CML_lab.yaml`) of op een bestaand lab de
-   configuratie uit `router/router-1_nat.txt` plakken in de console van router-1 → `write memory`.
-2. **Extern IP van router-1** opzoeken: `show ip interface brief` → IP van `Ethernet0/0`.
-   Vul het in in `client/deploy.conf` (`ROUTER_IP=...`) of geef het mee als argument.
-3. **Internettoegang van ubuntu-te** testen (console van ubuntu-te): `ping -c 3 8.8.8.8`.
-4. **SSH-toegang** vanaf de pc instellen (Git Bash, in de map van de repository):
+| # | Stap | Actie |
+|:---:|:---|:---|
+| 1 | 🖧 **CML Free** | Lab importeren (`cml/Flask_Deployment_CML_lab.yaml`) of op een bestaand lab de configuratie uit `router/router-1_nat.txt` plakken in de console van router-1 → `write memory`. |
+| 2 | 🌍 **Extern IP** | `show ip interface brief` → IP van `Ethernet0/0`. Vul in in `client/deploy.conf` (`ROUTER_IP=...`) of geef mee als argument. |
+| 3 | 📡 **Internet** | Test vanaf console van ubuntu-te: `ping -c 3 8.8.8.8`. |
+| 4 | 🔐 **SSH-toegang** | Vanaf de pc (Git Bash, in de map van de repository). |
 
-   ```bash
-   ./client/setup_ssh.sh            # vraagt 2x het wachtwoord 'cisco', daarna nooit meer
-   ```
+```bash
+./client/setup_ssh.sh            # vraagt 2x het wachtwoord 'cisco', daarna nooit meer
+```
 
-   Dit plaatst de SSH-sleutel van de pc op ubuntu-te en zet `sudo` zonder wachtwoord aan
-   (enkel voor dit lab), zodat de deployment geen manuele tussenstappen meer heeft.
+> ✅ Dit plaatst de SSH-sleutel van de pc op ubuntu-te en zet `sudo` zonder wachtwoord aan (enkel voor dit lab), zodat de deployment geen manuele tussenstappen meer heeft.
 
 ---
 
-## 2. Deel 1 – Deployment met Python venv
+## 🐍 2. Deel 1 — Deployment met Python venv
 
 ```bash
 ./client/deploy.sh venv
 ```
 
-Wat er automatisch gebeurt (vanaf de pc, via SSH op `<router-IP>:2222`):
+### 🔄 Wat er automatisch gebeurt (vanaf de pc, via SSH op `<router-IP>:2222`)
 
-1. **laatste versie ophalen** uit GitHub → `~/flask_deploy/repo` (`git clone` of `fetch` + `reset --hard`)
-2. **prep-script** `scripts/prep_venv.sh`: git/python3/python3-venv installeren indien nodig,
-   folders aanmaken, venv aanmaken in `~/flask_deploy/venv`, `pip install -r requirements.txt`, controle
-3. **beide apps starten** met `scripts/deploy_venv_apps.sh`: vorige versie stoppen (PID-bestand),
-   `nohup .../venv/bin/python app.py > log 2>&1 &`, wachten tot `/health` antwoordt
-4. **interne test** op de server en **externe test** vanaf de pc
+1. 📥 **Laatste versie ophalen** uit GitHub → `~/flask_deploy/repo` (`git clone` of `fetch` + `reset --hard`)
+2. 🛠️ **Prep-script** `scripts/prep_venv.sh`
+   - git/python3/python3-venv installeren indien nodig
+   - folders aanmaken
+   - venv aanmaken in `~/flask_deploy/venv`
+   - `pip install -r requirements.txt` + controle
+3. 🚀 **Beide apps starten** met `scripts/deploy_venv_apps.sh`
+   - vorige versie stoppen (PID-bestand)
+   - `nohup .../venv/bin/python app.py > log 2>&1 &`
+   - wachten tot `/health` antwoordt
+4. ✔️ **Interne test** op de server en **externe test** vanaf de pc
 
-Handmatig op de server (ter controle):
+### 🖥️ Handmatig op de server (ter controle)
 
 ```bash
 ss -lntp | grep -E ':(5050|5555)'
@@ -157,28 +172,35 @@ bash ~/flask_deploy/repo/scripts/stop_venv_apps.sh
 
 ---
 
-## 3. Deel 2 – Deployment met Docker
+## 🐳 3. Deel 2 — Deployment met Docker
 
 ```bash
 ./client/deploy.sh docker
 ```
 
-1. **prep-script** `scripts/prep_docker.sh` (via SSH uitgevoerd): folders, Docker installeren indien
-   nodig, `systemctl enable --now docker`, controle met `docker info` en `docker run --rm hello-world`
-2. **laatste versie ophalen** uit GitHub
-3. `scripts/deploy_docker_apps.sh`:
+### 🔄 Wat er automatisch gebeurt
+
+1. 🛠️ **Prep-script** `scripts/prep_docker.sh` (via SSH)
+   - folders aanmaken
+   - Docker installeren indien nodig
+   - `systemctl enable --now docker`
+   - controle met `docker info` en `docker run --rm hello-world`
+2. 📥 **Laatste versie ophalen** uit GitHub
+3. 🚀 **`scripts/deploy_docker_apps.sh`**
    - venv-versies uit deel 1 stoppen (poorten vrijmaken)
    - **images bouwen**: `flask-app:latest` en `flask-app-login:latest` (+ tag met de git-commit)
    - **vorige containers stoppen en verwijderen**
    - **nieuwe containers starten** met port mapping en `--restart unless-stopped`:
-     ```bash
-     docker run -d --name flask-app       --restart unless-stopped -p 5050:5050 flask-app:latest
-     docker run -d --name flask-app-login --restart unless-stopped -p 5555:5555 \
-                -v flask-login-data:/data flask-app-login:latest
-     ```
+
+```bash
+docker run -d --name flask-app       --restart unless-stopped -p 5050:5050 flask-app:latest
+docker run -d --name flask-app-login --restart unless-stopped -p 5555:5555 \
+           -v flask-login-data:/data flask-app-login:latest
+```
+
    - controle via `/health`, oude image-lagen opruimen
 
-Containerbeheer op de server:
+### 🧰 Containerbeheer op de server
 
 ```bash
 sudo docker ps
@@ -187,45 +209,48 @@ sudo docker container port flask-app-login
 sudo docker images | grep flask
 ```
 
-### Nieuwe versie deployen (end-to-end)
+### 🔁 Nieuwe versie deployen (end-to-end)
 
 ```bash
 # 1. wijziging maken, bv. in flask_app/app.py:  APP_VERSION = "1.1"
 git commit -am "flask_app versie 1.1" && git push
+
 # 2. opnieuw deployen
 ./client/deploy.sh docker
+
 # 3. controleren: footer en /health tonen versie 1.1
 curl http://<router-IP>:50505/health
 ```
 
-Accounts in `flask_app_login` blijven bewaard, omdat `login.db` in het Docker-volume
-`flask-login-data` staat en niet in de container.
+> 💾 **Accounts blijven bewaard** — `login.db` staat in het Docker-volume `flask-login-data` en niet in de container.
 
 ---
 
-## 4. Testen
+## 🧪 4. Testen
 
 | Waar | Commando |
-|---|---|
-| Server (ubuntu-te) | `bash ~/flask_deploy/repo/scripts/test_intern.sh` |
-| Interne client (client-1, Alpine) | `wget -qO- http://10.123.0.254:5050/health` · `lynx http://10.123.0.254:5555` |
-| Extern (Windows-pc) | `./client/test_extern.sh` of in de browser `http://<router-IP>:50505` en `:55555` |
-| Router-1 | `show ip nat translations` · `show ip nat statistics` |
+|:---|:---|
+| 🖥️ **Server** (ubuntu-te) | `bash ~/flask_deploy/repo/scripts/test_intern.sh` |
+| 🐧 **Interne client** (client-1, Alpine) | `wget -qO- http://10.123.0.254:5050/health` · `lynx http://10.123.0.254:5555` |
+| 🌍 **Extern** (Windows-pc) | `./client/test_extern.sh` of in de browser `http://<router-IP>:50505` en `:55555` |
+| 🔀 **Router-1** | `show ip nat translations` · `show ip nat statistics` |
 
-Uitgebreide procedure en resultaten: [`docs/TESTS.md`](docs/TESTS.md).
-Reflectievragen: [`docs/REFLECTIE.md`](docs/REFLECTIE.md).
+📎 **Documentatie**
+- Uitgebreide procedure en resultaten: [`docs/TESTS.md`](docs/TESTS.md)
+- Reflectievragen: [`docs/REFLECTIE.md`](docs/REFLECTIE.md)
 
 ---
 
-## Problemen oplossen
+## 🛠️ Problemen oplossen
 
-| Probleem | Oplossing |
-|---|---|
+| ⚠️ Probleem | ✅ Oplossing |
+|:---|:---|
 | `Geen SSH zonder wachtwoord` | `./client/setup_ssh.sh <router-IP>` (opnieuw na het herbouwen van ubuntu-te) |
 | Timeout op `<router-IP>:2222` | NAT-regels op router-1 controleren (`show run \| i nat`), extern IP gewijzigd (DHCP)? |
 | `pip`/`apt`/`docker pull` faalt | Internet via NAT: op ubuntu-te `ping 8.8.8.8`, op router-1 `show ip nat translations` |
 | Poort 5050/5555 bezet | De scripts stoppen de andere modus automatisch; anders `ss -lntp \| grep 5050` |
 | Weer niet beschikbaar | De server heeft geen internet of DNS; de rest van de pagina werkt wel |
 
-> Flask draait hier met de ingebouwde ontwikkelserver: prima voor het lab, niet voor productie
-> (daar gebruik je bv. gunicorn achter een reverse proxy).
+---
+
+> ⚠️ **Productie-waarschuwing** — Flask draait hier met de ingebouwde ontwikkelserver: prima voor het lab, niet voor productie (daar gebruik je bv. gunicorn achter een reverse proxy).
