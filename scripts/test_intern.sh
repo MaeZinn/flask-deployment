@@ -29,7 +29,7 @@ for poort in 5050 5555; do
     check "poort $poort: /health antwoordt" curl -fsS --max-time 5 "http://$HOST:$poort/health"
     echo "         $(curl -fsS --max-time 5 "http://$HOST:$poort/health" 2>/dev/null || echo '-')"
 done
-check "flask_app toont de weerpagina" bash -c "curl -fsS --max-time 15 http://$HOST:5050/ | grep -q 'Actueel weer in Brussel'"
+check "flask_app toont de weerpagina" bash -c "curl -fsS --max-time 15 http://$HOST:5050/ | grep -q 'Temperatuur'"
 check "flask_app_login toont de loginpagina" bash -c "curl -fsSL --max-time 5 http://$HOST:5555/ | grep -qi 'login'"
 
 if [[ "$HOST" == "127.0.0.1" ]]; then
